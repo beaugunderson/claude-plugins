@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # iTerm2 tab color + title for Claude Code sessions
 # Work: blue; personal: green. Dark = idle, bright = working. Clear on exit.
-# Rex (TERM_PROGRAM=rex) has no tab colors, so there a colored square leads the
+# Rex (TERM_PROGRAM=rex) has no tab colors, so there a colored circle leads the
 # title instead: 🔵 work, 🟢 personal, then the session's name. Rex shows working
 # and idle itself, from the status Claude Code reports over OSC 7501.
 # Other terminals get nothing.
