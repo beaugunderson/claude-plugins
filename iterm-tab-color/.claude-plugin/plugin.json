@@ -1,9 +1,9 @@
 {
   "name": "iterm-tab-color",
-  "description": "iTerm2 tab colors for Claude Code — blue for work, green for personal; dark when idle, bright when working",
+  "description": "iTerm2 tab colors for Claude Code: blue for work, green for personal; dark when idle, bright when working. In Rex, a 🔵/🟢 leads the tab title",
   "author": {
     "name": "Beau Gunderson"
   },
   "license": "MIT",
-  "keywords": ["iterm", "iterm2", "tab-color", "terminal"]
+  "keywords": ["iterm", "iterm2", "rex", "tab-color", "terminal"]
 }

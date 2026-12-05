@@ -17,6 +17,7 @@ iTerm2 tab colors and titles for Claude Code sessions.
 - **Work sessions:** dark blue when idle, bright blue when working
 - **Personal sessions:** dark green when idle, bright green when working
 - **Reset:** tab color and title clear on session end
+- **Rex:** no tab colors there, so the title leads with 🔵 (work) or 🟢 (personal) and the session's name; Rex shows working/idle itself
 
 ```
 /plugin install iterm-tab-color

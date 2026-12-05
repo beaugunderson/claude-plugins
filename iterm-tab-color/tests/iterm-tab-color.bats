@@ -45,6 +45,32 @@ is_personal_idle() {
   [ ! -s "$TTY_OUT" ]
 }
 
+@test "Rex: a blue circle and the session's name lead a work tab's title" {
+  export TERM_PROGRAM="rex"
+  local dir
+  dir=$(mktemp -d)
+  mkdir -p "$dir/abc"
+  echo '{"customTitle":"fix-the-thing","by":"hook"}' > "$dir/abc/custom-title.json"
+  echo "{\"hook_event_name\":\"Stop\",\"cwd\":\"/x/proj\",\"session_id\":\"abc\",\"transcript_path\":\"$dir/abc.jsonl\"}" | bash "$SCRIPT"
+  [ "$(cat "$TTY_OUT")" = $'\e]0;🔵 fix-the-thing\a' ]
+  rm -r "${dir:?}"
+}
+
+@test "Rex: personal tabs get a green circle, with the project when the session has no name" {
+  export TERM_PROGRAM="rex" CLAUDE_CONFIG_DIR="$HOME/.claude-personal"
+  run_hook "UserPromptSubmit"
+  [ "$(cat "$TTY_OUT")" = $'\e]0;🟢 my-project\a' ]
+}
+
+@test "Rex: no tab color sequences, and SessionEnd clears the title" {
+  export TERM_PROGRAM="rex"
+  run_hook "PostToolUse"
+  [[ "$(cat "$TTY_OUT")" != *"6;1;bg"* ]]
+  : > "$TTY_OUT"
+  run_hook "SessionEnd"
+  [ "$(cat "$TTY_OUT")" = $'\e]0;\a' ]
+}
+
 @test "UserPromptSubmit sets work tab to bright blue" {
   run_hook "UserPromptSubmit"
   is_work_working "$(cat "$TTY_OUT")"

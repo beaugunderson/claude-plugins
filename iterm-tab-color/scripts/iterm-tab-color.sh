@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # iTerm2 tab color + title for Claude Code sessions
 # Work: blue; personal: green. Dark = idle, bright = working. Clear on exit.
+# Rex (TERM_PROGRAM=rex) has no tab colors, so there a colored square leads the
+# title instead: 🔵 work, 🟢 personal, then the session's name. Rex shows working
+# and idle itself, from the status Claude Code reports over OSC 7501.
+# Other terminals get nothing.
 
 # Detect iTerm — directly or via tmux
 IN_TMUX=0
-if [[ "${TERM_PROGRAM:-}" == "iTerm.app" ]]; then
+IN_REX=0
+if [[ "${TERM_PROGRAM:-}" == "rex" ]]; then
+  IN_REX=1
+elif [[ "${TERM_PROGRAM:-}" == "iTerm.app" ]]; then
   [[ -n "${TMUX:-}" ]] && IN_TMUX=1
 elif [[ -n "${TMUX:-}" ]]; then
   # Inside tmux without TERM_PROGRAM — check outer terminal
@@ -25,6 +32,7 @@ CWD=$(echo "$INPUT" | grep -o '"cwd":"[^"]*"' | cut -d'"' -f4)
 TOOL=$(echo "$INPUT" | grep -o '"tool_name":"[^"]*"' | cut -d'"' -f4)
 PROMPT=$(echo "$INPUT" | grep -o '"prompt":"[^"]*"' | cut -d'"' -f4)
 SESSION_ID=$(echo "$INPUT" | grep -o '"session_id":"[^"]*"' | cut -d'"' -f4)
+TRANSCRIPT=$(echo "$INPUT" | grep -o '"transcript_path":"[^"]*"' | cut -d'"' -f4)
 PROJECT="${CWD##*/}"
 PROJECT="${PROJECT:-claude}"
 # Home directory shows as ~ rather than the literal folder name
@@ -83,6 +91,23 @@ osc() {
     printf "\033]%s\a" "$1" >> "$TTY" 2>/dev/null || true
   fi
 }
+
+if [[ "$IN_REX" -eq 1 ]]; then
+  STATUS="rex"; debug "title"
+  if [ "$EVENT" = "SessionEnd" ]; then
+    osc "0;"
+    exit 0
+  fi
+  # The session's name, as Claude Code titles the tab: <transcript dir>/<id>/custom-title.json.
+  NAME=""
+  TITLE_FILE="${TRANSCRIPT%.jsonl}/custom-title.json"
+  if [[ -n "$TRANSCRIPT" && -f "$TITLE_FILE" ]]; then
+    NAME=$(grep -o '"customTitle":"[^"]*"' "$TITLE_FILE" | cut -d'"' -f4)
+  fi
+  if [[ "${CLAUDE_CONFIG_DIR:-}" == *personal* ]]; then MARK="🟢"; else MARK="🔵"; fi
+  osc "0;$MARK ${NAME:-$PROJECT}"
+  exit 0
+fi
 
 if [ "$EVENT" = "SessionEnd" ]; then
   rm -f "$APPROVAL_FLAG"
